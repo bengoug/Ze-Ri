@@ -13,6 +13,7 @@
     #resultats h2 { font-size: 1.05rem; margin: 0 0 .3rem; }
     #resultats ul { margin: 0; padding-left: 1.2rem; }
     .vide { color: #777; font-style: italic; }
+    .erreur { color: #b00020; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -20,43 +21,63 @@
 
   <div class="form">
     <input type="date" id="date">
-    <button id="calculer">Calculer</button>
+    <button type="button" id="calculer">Calculer</button>
   </div>
 
   <div id="resultats"></div>
 
+  <!-- lunar.js doit se trouver dans le même dossier que ce fichier -->
   <script src="lunar.js"></script>
   <script>
     const champDate = document.getElementById('date');
+    const bouton = document.getElementById('calculer');
     const zone = document.getElementById('resultats');
+
+    function afficherErreur(message) {
+      zone.innerHTML = '<p class="erreur">' + message + '</p>';
+    }
+
+    function liste(items) {
+      if (!items || !items.length) return '<p class="vide">Aucune</p>';
+      return '<ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
+    }
+
+    function calculer() {
+      // 1. La bibliothèque est-elle chargée ?
+      if (typeof Solar === 'undefined') {
+        afficherErreur('Erreur : lunar.js n\'est pas chargé (« Solar is not defined »). ' +
+          'Placez lunar.js dans le même dossier que index.html.');
+        return;
+      }
+      // 2. Une date est-elle choisie ?
+      if (!champDate.value) {
+        zone.innerHTML = '<p class="vide">Choisissez une date.</p>';
+        return;
+      }
+      try {
+        // "AAAA-MM-JJ" découpé à la main pour éviter le décalage de fuseau de new Date(string)
+        const [a, m, j] = champDate.value.split('-').map(Number);
+        const lunar = Solar.fromYmd(a, m, j).getLunar();
+
+        zone.innerHTML = `
+          <section><h2>Date choisie</h2><p>${champDate.value} — ${lunar.toString()}</p></section>
+          <section><h2>Pilier du jour</h2><p>${lunar.getDayInGanZhi()} (${lunar.getDayGan()} + ${lunar.getDayZhi()})</p></section>
+          <section><h2>Officier du jour (Jian Chu)</h2><p>${lunar.getZhiXing()}</p></section>
+          <section><h2>Yi 宜 — activités favorables</h2>${liste(lunar.getDayYi())}</section>
+          <section><h2>Ji 忌 — activités à éviter</h2>${liste(lunar.getDayJi())}</section>
+        `;
+      } catch (e) {
+        console.error(e);
+        afficherErreur('Erreur pendant le calcul : ' + e.message);
+      }
+    }
 
     // Date du jour par défaut (en heure locale)
     const auj = new Date();
     champDate.value = [auj.getFullYear(), String(auj.getMonth() + 1).padStart(2, '0'), String(auj.getDate()).padStart(2, '0')].join('-');
 
-    function liste(items) {
-      if (!items.length) return '<p class="vide">Aucune</p>';
-      return '<ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
-    }
-
-    function calculer() {
-      if (!champDate.value) {
-        zone.innerHTML = '<p class="vide">Choisissez une date.</p>';
-        return;
-      }
-      // On découpe "AAAA-MM-JJ" pour éviter le décalage de fuseau de new Date(string)
-      const [a, m, j] = champDate.value.split('-').map(Number);
-      const lunar = Solar.fromYmd(a, m, j).getLunar();
-
-      zone.innerHTML = `
-        <section><h2>Pilier du jour</h2><p>${lunar.getDayInGanZhi()} (${lunar.getDayGan()} + ${lunar.getDayZhi()})</p></section>
-        <section><h2>Officier du jour (Jian Chu)</h2><p>${lunar.getZhiXing()}</p></section>
-        <section><h2>Yi 宜 — activités favorables</h2>${liste(lunar.getDayYi())}</section>
-        <section><h2>Ji 忌 — activités à éviter</h2>${liste(lunar.getDayJi())}</section>
-      `;
-    }
-
-    document.getElementById('calculer').addEventListener('click', calculer);
+    bouton.addEventListener('click', calculer);
+    champDate.addEventListener('change', calculer);
     calculer();
   </script>
 </body>
