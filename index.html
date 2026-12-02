@@ -114,6 +114,14 @@
     .interactions li.vigilance { border-color: var(--muted); }
     .pts { float: right; font-variant-numeric: tabular-nums; font-weight: 700; }
     li.harmonie .pts { color: var(--good); } li.conflit .pts { color: var(--bad); }
+    /* Choix de l'action */
+    .controles { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .35rem; font-size: .88rem; }
+    .controles li { display: grid; grid-template-columns: 1.4rem 1fr; gap: .4rem; align-items: start; }
+    .controles .ic { display: inline-flex; width: 1.3rem; height: 1.3rem; border-radius: 50%; align-items: center; justify-content: center; font-weight: 700; font-size: .8rem; }
+    .controles .oui .ic { background: var(--good-bg); color: var(--good); }
+    .controles .non .ic { background: var(--bad-bg); color: var(--bad); }
+    .controles .neutre .ic { background: var(--neutral-bg); color: var(--muted); }
+    .zr-sous-titre { font-size: .95rem; margin: 1.25rem 0 .25rem; }
     @media (max-width: 480px) {
       .card { padding: 1rem .75rem; }
       table.bazi { min-width: 0; table-layout: fixed; font-size: .8rem; }
@@ -180,6 +188,9 @@
       <div class="row">
         <label>Date
           <input type="date" id="date">
+        </label>
+        <label>Type d'événement
+          <select id="action"></select>
         </label>
         <button type="button" id="calculer">Calculer</button>
       </div>

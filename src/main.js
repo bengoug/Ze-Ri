@@ -6,7 +6,8 @@ import lunarPkg from 'lunar-javascript';
 import baziPkg from '@openfate/bazi-engine';
 import { traduireActivite } from './traductions.js';
 import { renduBazi } from './affichage-bazi.js';
-import { analyserJour, renduAnalyse } from './ze-ri.js';
+import { renduAnalyse } from './ze-ri.js';
+import { ACTIONS, analyserAction, renduControles } from './actions.js';
 
 const { Solar } = lunarPkg;
 // Signatures vérifiées dans node_modules/@openfate/bazi-engine/dist/index.d.ts :
@@ -33,6 +34,7 @@ const LIEUX = [
 ];
 
 const CLE_STOCKAGE = 'ze-ri-profil';
+const CLE_ACTION = 'ze-ri-action';
 
 // ---------------------------------------------------------------------------
 // Éléments du DOM
@@ -49,6 +51,7 @@ const champFuseau = $('naissance-fuseau');
 const statutProfil = $('profil-statut');
 const zoneBazi = $('bazi');
 const champDate = $('date');
+const champAction = $('action');
 const zoneResultats = $('resultats');
 const zoneImpact = $('impact');
 
@@ -191,8 +194,14 @@ function afficherImpact(lunar) {
     zoneImpact.innerHTML = '<p class="vide">Enregistrez un profil de naissance pour voir l\'impact personnel.</p>';
     return;
   }
-  const analyse = analyserJour(chart, lunar.getDayGan(), lunar.getDayZhi());
-  zoneImpact.innerHTML = renduAnalyse(analyse);
+  const res = analyserAction(chart, {
+    tronc: lunar.getDayGan(),
+    branche: lunar.getDayZhi(),
+    yi: lunar.getDayYi(),
+    ji: lunar.getDayJi(),
+    officier: lunar.getZhiXing(),
+  }, champAction.value);
+  zoneImpact.innerHTML = renduAnalyse(res.analyse, { verdict: res.verdict, entete: renduControles(res) });
 }
 
 function calculerJour() {
@@ -216,6 +225,8 @@ function calculerJour() {
 // ---------------------------------------------------------------------------
 
 remplirSelects();
+champAction.innerHTML = Object.entries(ACTIONS).map(([cle, a]) => `<option value="${cle}">${a.nom}</option>`).join('');
+try { const a = localStorage.getItem(CLE_ACTION); if (a && ACTIONS[a]) champAction.value = a; } catch { /* stockage indisponible */ }
 chargerProfil();
 champDate.value = aujourdHui();
 
@@ -225,5 +236,9 @@ champFuseau.addEventListener('change', passerEnManuel);
 formProfil.addEventListener('submit', enregistrerProfil);
 $('calculer').addEventListener('click', calculerJour);
 champDate.addEventListener('change', calculerJour);
+champAction.addEventListener('change', () => {
+  try { localStorage.setItem(CLE_ACTION, champAction.value); } catch { /* stockage indisponible */ }
+  calculerJour();
+});
 
 calculerJour();

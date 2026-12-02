@@ -51,8 +51,9 @@ export function relationElements(jour, natal) {
  * @param {import('@openfate/bazi-engine').BaziChart} chart
  * @param {string} tronc  tronc du jour choisi (ex. '乙')
  * @param {string} branche branche du jour choisi (ex. '亥')
+ * @param {Record<string, number>} [poids] importance de chaque pilier natal (dépend de l'action)
  */
-export function analyserJour(chart, tronc, branche) {
+export function analyserJour(chart, tronc, branche, poids = POIDS_PILIER) {
   const p = chart.pillars;
   const dm = chart.dayMaster.char;
   const elTronc = STEM_TO_ELEMENT[tronc];
@@ -60,7 +61,7 @@ export function analyserJour(chart, tronc, branche) {
   const constats = []; // { type, nature, piliers[], titre, detail, points }
 
   const ajouter = (type, piliers, titre, detail) => {
-    const poidsPilier = Math.max(...piliers.map((k) => POIDS_PILIER[k]));
+    const poidsPilier = Math.max(...piliers.map((k) => poids[k]));
     const points = POIDS_TYPE[type] * poidsPilier;
     const nature = points > 0 ? 'harmonie' : points < 0 ? 'conflit' : 'vigilance';
     constats.push({ type, nature, piliers, titre, detail, points });
@@ -141,7 +142,7 @@ export function analyserJour(chart, tronc, branche) {
   else if (constats.some((c) => c.points !== 0)) verdict = { classe: 'mixte', texte: '◐ Jour mitigé — influences faibles ou qui s\'équilibrent.' };
   else verdict = { classe: 'neutre', texte: '○ Jour neutre pour vous — aucune interaction marquante.' };
 
-  return { tronc, branche, elTronc, elBranche, dieuTronc, dieuBranche, constats, parPilier, score, verdict };
+  return { tronc, branche, elTronc, elBranche, dieuTronc, dieuBranche, constats, parPilier, score, verdict, poids };
 }
 
 // ---------------------------------------------------------------------------
@@ -151,7 +152,12 @@ export function analyserJour(chart, tronc, branche) {
 const dieu = (zh) => `<span title="${infoDieu(zh)}">${zh} ${traduireDieu(zh)}</span>`;
 const car = (zh, el) => `<span class="car el-${el}">${zh}</span>`;
 
-export function renduAnalyse(a) {
+/**
+ * @param {ReturnType<typeof analyserJour>} a
+ * @param {{ verdict?: {classe: string, texte: string}, entete?: string }} [options]
+ *   verdict : remplace le verdict général (ex. verdict d'une action) ; entete : HTML inséré sous le verdict
+ */
+export function renduAnalyse(a, { verdict = a.verdict, entete = '' } = {}) {
   const constatsDe = (k) => a.constats.filter((c) => c.piliers.includes(k));
   const signe = (n) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -163,7 +169,7 @@ export function renduAnalyse(a) {
     const x = info.pilier;
     const liste = constatsDe(k);
     return `<div class="zr-pilier${k === 'day' ? ' maitre' : ''}">
-      <div class="zr-nom">${NOMS_PILIERS[k]} <small>×${POIDS_PILIER[k]}</small></div>
+      <div class="zr-nom">${NOMS_PILIERS[k]} <small>×${a.poids[k]}</small></div>
       <div class="zr-gz">${car(x.stem, x.element)}${car(x.branch, x.branchElement)}</div>
       <div class="zr-rel" title="Relation Wu Xing des troncs">${info.relation.code} <small>${info.relation.texte}</small></div>
       ${liste.length ? `<ul>${liste.map((c) => `<li class="${c.nature}" title="${c.titre}">${c.titre.split(' — ')[0].split(' ').pop()}</li>`).join('')}</ul>`
@@ -178,7 +184,8 @@ export function renduAnalyse(a) {
     : '';
 
   return `
-    <div class="verdict ${a.verdict.classe}">${a.verdict.texte}</div>
+    <div class="verdict ${verdict.classe}">${verdict.texte}</div>
+    ${entete}
     <div class="zr-jour">
       <div class="zr-gz grand">${car(a.tronc, a.elTronc)}${car(a.branche, a.elBranche)}</div>
       <div>Pour vous, ce jour apporte :<br>
@@ -186,7 +193,7 @@ export function renduAnalyse(a) {
     </div>
     <div class="zr-grille">${cartes}</div>
     ${details}
-    <p class="hint">Score : <strong>${signe(a.score)}</strong> (harmonies − conflits, pondérés : Jour ×3, Mois ×2, Année et Heure ×1).
+    <p class="hint">Score : <strong>${signe(a.score)}</strong> (harmonies − conflits, pondérés : ${PILIERS.map((k) => `${NOMS_PILIERS[k]} ×${a.poids[k]}`).join(', ')}).
       Branches via @openfate/bazi-engine ; troncs (五合, 相冲), 天克地冲 et 伏吟 selon les règles classiques.
       Relation des troncs : 比和 même élément · 生 le jour vous nourrit · 泄 vous nourrissez le jour · 克 le jour vous contrôle · 耗 vous contrôlez le jour.</p>`;
 }
