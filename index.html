@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ze-Ri</title>
+</head>
+<body>
+  <h1>Ze-Ri</h1>
+  <p id="output">Chargement…</p>
+
+  <script src="lunar.js"></script>
+  <script>
+    // Vérification que la bibliothèque est bien chargée
+    const lunar = Lunar.fromDate(new Date());
+    document.getElementById('output').textContent = lunar.toFullString();
+    console.log(lunar.toFullString());
+  </script>
+</body>
+</html>
