@@ -4,17 +4,60 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ze-Ri</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 16px; line-height: 1.5; }
+    .form { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+    input, button { font-size: 1rem; padding: .4rem .6rem; }
+    button { cursor: pointer; }
+    #resultats section { margin-bottom: 1rem; }
+    #resultats h2 { font-size: 1.05rem; margin: 0 0 .3rem; }
+    #resultats ul { margin: 0; padding-left: 1.2rem; }
+    .vide { color: #777; font-style: italic; }
+  </style>
 </head>
 <body>
-  <h1>Ze-Ri</h1>
-  <p id="output">Chargement…</p>
+  <h1>Ze-Ri — Calculateur</h1>
+
+  <div class="form">
+    <input type="date" id="date">
+    <button id="calculer">Calculer</button>
+  </div>
+
+  <div id="resultats"></div>
 
   <script src="lunar.js"></script>
   <script>
-    // Vérification que la bibliothèque est bien chargée
-    const lunar = Lunar.fromDate(new Date());
-    document.getElementById('output').textContent = lunar.toFullString();
-    console.log(lunar.toFullString());
+    const champDate = document.getElementById('date');
+    const zone = document.getElementById('resultats');
+
+    // Date du jour par défaut (en heure locale)
+    const auj = new Date();
+    champDate.value = [auj.getFullYear(), String(auj.getMonth() + 1).padStart(2, '0'), String(auj.getDate()).padStart(2, '0')].join('-');
+
+    function liste(items) {
+      if (!items.length) return '<p class="vide">Aucune</p>';
+      return '<ul>' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>';
+    }
+
+    function calculer() {
+      if (!champDate.value) {
+        zone.innerHTML = '<p class="vide">Choisissez une date.</p>';
+        return;
+      }
+      // On découpe "AAAA-MM-JJ" pour éviter le décalage de fuseau de new Date(string)
+      const [a, m, j] = champDate.value.split('-').map(Number);
+      const lunar = Solar.fromYmd(a, m, j).getLunar();
+
+      zone.innerHTML = `
+        <section><h2>Pilier du jour</h2><p>${lunar.getDayInGanZhi()} (${lunar.getDayGan()} + ${lunar.getDayZhi()})</p></section>
+        <section><h2>Officier du jour (Jian Chu)</h2><p>${lunar.getZhiXing()}</p></section>
+        <section><h2>Yi 宜 — activités favorables</h2>${liste(lunar.getDayYi())}</section>
+        <section><h2>Ji 忌 — activités à éviter</h2>${liste(lunar.getDayJi())}</section>
+      `;
+    }
+
+    document.getElementById('calculer').addEventListener('click', calculer);
+    calculer();
   </script>
 </body>
 </html>
