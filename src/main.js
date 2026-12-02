@@ -4,14 +4,14 @@
 // déstructure, ce qui fonctionne avec la conversion faite par Vite.
 import lunarPkg from 'lunar-javascript';
 import baziPkg from '@openfate/bazi-engine';
-import { traduireActivite, NOMS_PILIERS, ELEMENTS, INTERACTIONS as TYPES } from './traductions.js';
+import { traduireActivite } from './traductions.js';
 import { renduBazi } from './affichage-bazi.js';
+import { analyserJour, renduAnalyse } from './ze-ri.js';
 
 const { Solar } = lunarPkg;
 // Signatures vérifiées dans node_modules/@openfate/bazi-engine/dist/index.d.ts :
 //   calculateBaziChart(input: BaziInput): BaziChart
-//   detectInteractions(natal: NatalBranches, annualBranchOrContext?: string | InteractionContext): BranchInteraction[]
-const { calculateBaziChart, detectInteractions } = baziPkg;
+const { calculateBaziChart } = baziPkg;
 
 // ---------------------------------------------------------------------------
 // Données de référence
@@ -191,57 +191,8 @@ function afficherImpact(lunar) {
     zoneImpact.innerHTML = '<p class="vide">Enregistrez un profil de naissance pour voir l\'impact personnel.</p>';
     return;
   }
-
-  const p = chart.pillars;
-  const natal = { year: p.year.branch, month: p.month.branch, day: p.day.branch };
-  if (p.hour) natal.hour = p.hour.branch;
-  const brancheJour = lunar.getDayZhi();
-
-  // Le jour choisi est passé comme branche "annual" (branche dynamique) ;
-  // on ne garde que les interactions qui l'impliquent.
-  const interactions = detectInteractions(natal, { annualBranch: brancheJour })
-    .filter((i) => i.pillars.includes('annual'));
-
-  const conflits = interactions.filter((i) => TYPES[i.type]?.nature === 'conflit');
-  const harmonies = interactions.filter((i) => TYPES[i.type]?.nature === 'harmonie');
-  const toucheJourNatal = (i) => i.pillars.includes('day');
-  const conflitJourNatal = conflits.some(toucheJourNatal);
-
-  let classe, texte;
-  if (conflits.length && !harmonies.length) {
-    classe = 'conflit';
-    texte = conflitJourNatal
-      ? '⚠️ Conflit avec votre pilier du jour (le plus personnel) — jour déconseillé pour vous.'
-      : '⚠️ Conflit avec votre thème — prudence ce jour-là.';
-  } else if (harmonies.length && !conflits.length) {
-    classe = 'harmonie';
-    texte = '✓ Harmonie avec votre thème — jour favorable pour vous.';
-  } else if (conflits.length && harmonies.length) {
-    classe = conflitJourNatal ? 'conflit' : 'mixte';
-    texte = conflitJourNatal
-      ? '⚠️ Influences mixtes, mais conflit avec votre pilier du jour — prudence.'
-      : '◐ Influences mixtes : harmonies et conflits se combinent.';
-  } else {
-    classe = 'neutre';
-    texte = '○ Aucune interaction de branches — jour neutre pour vous.';
-  }
-
-  const ligne = (i) => {
-    const t = TYPES[i.type] || { nom: i.type, nature: '' };
-    const piliers = i.pillars.filter((x) => x !== 'annual').map((x) => NOMS_PILIERS[x]).join(', ');
-    const element = i.targetElement ? ` → ${ELEMENTS[i.targetElement]}` : '';
-    return `<li class="${t.nature}">
-      <strong>${t.nom}</strong> : ${i.branches.join(' ')}${element}<br>
-      <small>avec votre pilier ${piliers} · ${i.description}</small>
-    </li>`;
-  };
-
-  zoneImpact.innerHTML = `
-    <div class="verdict ${classe}">${texte}</div>
-    <p class="hint">Branche du jour choisi : <strong>${brancheJour}</strong> · Vos branches : ${
-      Object.entries(natal).map(([k, v]) => `${NOMS_PILIERS[k]} ${v}`).join(' · ')}</p>
-    ${interactions.length ? `<ul class="interactions">${interactions.map(ligne).join('')}</ul>` : ''}
-    <p class="hint">Analyse des branches terrestres (地支) via @openfate/bazi-engine.</p>`;
+  const analyse = analyserJour(chart, lunar.getDayGan(), lunar.getDayZhi());
+  zoneImpact.innerHTML = renduAnalyse(analyse);
 }
 
 function calculerJour() {

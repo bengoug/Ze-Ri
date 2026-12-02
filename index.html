@@ -93,6 +93,27 @@
     .interactions li.harmonie { border-color: var(--good); }
     .interactions li.conflit { border-color: var(--bad); }
     .interactions small { color: var(--muted); }
+    /* Impact personnel (Ze Ri) */
+    .verdict.vigilance { background: var(--neutral-bg); }
+    .zr-jour { display: flex; align-items: center; gap: 1rem; margin: .75rem 0 1rem; font-size: .9rem; }
+    .zr-gz { font-size: 1.6rem; line-height: 1.1; }
+    .zr-gz.grand { font-size: 2.6rem; }
+    .zr-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-bottom: 1rem; }
+    .zr-pilier { background: var(--neutral-bg); border-radius: 10px; padding: .6rem .4rem; text-align: center; font-size: .78rem; }
+    .zr-pilier.maitre { outline: 2px solid var(--accent); }
+    .zr-nom { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .zr-nom small { text-transform: none; }
+    .zr-rel { margin: .2rem 0 .35rem; font-weight: 600; }
+    .zr-rel small { display: block; font-weight: 400; color: var(--muted); font-size: .68rem; }
+    .zr-pilier ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
+    .zr-pilier li { border-radius: 6px; padding: .15rem .2rem; font-size: .85rem; font-weight: 600; }
+    .zr-pilier li.harmonie { background: var(--good-bg); color: var(--good); }
+    .zr-pilier li.conflit { background: var(--bad-bg); color: var(--bad); }
+    .zr-pilier li.vigilance { background: var(--card); color: var(--muted); }
+    .zr-pilier .vide { font-size: .7rem; }
+    .interactions li.vigilance { border-color: var(--muted); }
+    .pts { float: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    li.harmonie .pts { color: var(--good); } li.conflit .pts { color: var(--bad); }
     @media (max-width: 480px) {
       .card { padding: 1rem .75rem; }
       table.bazi { min-width: 0; table-layout: fixed; font-size: .8rem; }
@@ -102,6 +123,9 @@
       .car.grand { font-size: 1.45rem; }
       .cache .dieu small { display: none; }
       .bazi small, .dieu small { font-size: .62rem; }
+      .zr-grille { gap: .3rem; }
+      .zr-pilier { padding: .5rem .2rem; }
+      .zr-gz.grand { font-size: 2rem; }
     }
   </style>
 </head>
