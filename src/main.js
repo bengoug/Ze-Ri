@@ -7,7 +7,7 @@ import baziPkg from '@openfate/bazi-engine';
 import { traduireActivite } from './traductions.js';
 import { renduBazi } from './affichage-bazi.js';
 import { renduAnalyse } from './ze-ri.js';
-import { ACTIONS, analyserAction, renduControles } from './actions.js';
+import { ACTIONS, GROUPES, analyserAction, renduControles } from './actions.js';
 
 const { Solar } = lunarPkg;
 // Signatures vérifiées dans node_modules/@openfate/bazi-engine/dist/index.d.ts :
@@ -225,7 +225,10 @@ function calculerJour() {
 // ---------------------------------------------------------------------------
 
 remplirSelects();
-champAction.innerHTML = Object.entries(ACTIONS).map(([cle, a]) => `<option value="${cle}">${a.nom}</option>`).join('');
+const optionsAction = (liste) => liste.map(([cle, a]) => `<option value="${cle}">${a.nom}</option>`).join('');
+const actions = Object.entries(ACTIONS);
+champAction.innerHTML = optionsAction(actions.filter(([, a]) => !a.groupe))
+  + GROUPES.map((g) => `<optgroup label="${g}">${optionsAction(actions.filter(([, a]) => a.groupe === g))}</optgroup>`).join('');
 try { const a = localStorage.getItem(CLE_ACTION); if (a && ACTIONS[a]) champAction.value = a; } catch { /* stockage indisponible */ }
 chargerProfil();
 champDate.value = aujourdHui();
