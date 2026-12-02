@@ -4,7 +4,8 @@
 // déstructure, ce qui fonctionne avec la conversion faite par Vite.
 import lunarPkg from 'lunar-javascript';
 import baziPkg from '@openfate/bazi-engine';
-import { traduireActivite } from './traductions.js';
+import { traduireActivite, NOMS_PILIERS, ELEMENTS, INTERACTIONS as TYPES } from './traductions.js';
+import { renduBazi } from './affichage-bazi.js';
 
 const { Solar } = lunarPkg;
 // Signatures vérifiées dans node_modules/@openfate/bazi-engine/dist/index.d.ts :
@@ -30,24 +31,6 @@ const LIEUX = [
   { nom: 'Singapour', longitude: 103.82, fuseau: 'Asia/Singapore' },
   { nom: 'Kuala Lumpur', longitude: 101.69, fuseau: 'Asia/Kuala_Lumpur' },
 ];
-
-const NOMS_PILIERS = {
-  year: 'Année', month: 'Mois', day: 'Jour', hour: 'Heure', annual: 'Jour choisi',
-};
-
-const ELEMENTS = { wood: 'Bois', fire: 'Feu', earth: 'Terre', metal: 'Métal', water: 'Eau' };
-
-// Classement des types d'interaction renvoyés par detectInteractions()
-const TYPES = {
-  CLASH:            { nom: 'Chong 冲 — Clash',              nature: 'conflit' },
-  PUNISHMENT:       { nom: 'Xing 刑 — Punition',            nature: 'conflit' },
-  HARM:             { nom: 'Hai 害 — Nuisance',             nature: 'conflit' },
-  DESTRUCTION:      { nom: 'Po 破 — Destruction',           nature: 'conflit' },
-  COMBINATION_2:    { nom: 'Liu He 六合 — Combinaison',     nature: 'harmonie' },
-  COMBINATION_HALF: { nom: 'Ban He 半合 — Demi-trine',      nature: 'harmonie' },
-  TRINE:            { nom: 'San He 三合 — Trine',           nature: 'harmonie' },
-  DIRECTIONAL:      { nom: 'San Hui 三会 — Directionnelle', nature: 'harmonie' },
-};
 
 const CLE_STOCKAGE = 'ze-ri-profil';
 
@@ -141,29 +124,7 @@ function calculerBazi(profil) {
 }
 
 function afficherBazi() {
-  const p = chart.pillars;
-  const carte = (cle, pilier) => {
-    if (!pilier) {
-      return `<div class="pillar"><div class="nom">${NOMS_PILIERS[cle]}</div><div class="gz">—</div><div class="info">heure inconnue</div></div>`;
-    }
-    return `<div class="pillar ${cle === 'day' ? 'jour-maitre' : ''}">
-      <div class="nom">${NOMS_PILIERS[cle]}</div>
-      <div class="gz">${pilier.stem}<br>${pilier.branch}</div>
-      <div class="info">${ELEMENTS[pilier.element]} / ${ELEMENTS[pilier.branchElement]}</div>
-      <div class="info">${pilier.stemTenGod}</div>
-    </div>`;
-  };
-
-  const dm = chart.dayMaster;
-  const tst = chart.solarTimeInfo;
-  zoneBazi.innerHTML = `
-    <div class="pillars">
-      ${carte('year', p.year)}${carte('month', p.month)}${carte('day', p.day)}${carte('hour', p.hour)}
-    </div>
-    <div class="meta">
-      Maître du jour : <strong>${dm.char}</strong> (${ELEMENTS[dm.element]} ${dm.polarity === 'yang' ? 'yang' : 'yin'})
-      ${tst ? ` · Heure solaire vraie : <strong>${tst.trueSolarDateTime}</strong>` : ''}
-    </div>`;
+  zoneBazi.innerHTML = renduBazi(chart);
 }
 
 function enregistrerProfil(event) {

@@ -169,3 +169,56 @@ export const ACTIVITES = {
 
 /** Traduit une activité ; renvoie le terme chinois si aucune traduction n'existe. */
 export const traduireActivite = (terme) => ACTIVITES[terme] ?? terme;
+
+// ---------------------------------------------------------------------------
+// Vocabulaire BaZi
+// ---------------------------------------------------------------------------
+
+export const NOMS_PILIERS = {
+  year: 'Année', month: 'Mois', day: 'Jour', hour: 'Heure',
+  annual: 'Jour choisi', dayun: 'Da Yun',
+};
+
+export const ELEMENTS = { wood: 'Bois', fire: 'Feu', earth: 'Terre', metal: 'Métal', water: 'Eau' };
+export const ELEMENTS_ZH = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+
+// Dix Dieux (十神) : nom court affiché + nom complet en info-bulle
+export const DIX_DIEUX = {
+  '日主': { court: 'Maître du jour', long: 'Maître du jour (Ri Zhu) — vous-même' },
+  '比肩': { court: 'Compagnon', long: 'Bi Jian — Épaule amie (même élément, même polarité)' },
+  '劫财': { court: 'Rival', long: 'Jie Cai — Voleur de richesse (même élément, polarité opposée)' },
+  '食神': { court: 'Expression', long: 'Shi Shen — Dieu de la nourriture (ce que vous produisez)' },
+  '伤官': { court: 'Rebelle', long: 'Shang Guan — Officier blessé (expression non conventionnelle)' },
+  '偏财': { court: 'Richesse ind.', long: 'Pian Cai — Richesse indirecte (ce que vous contrôlez)' },
+  '正财': { court: 'Richesse dir.', long: 'Zheng Cai — Richesse directe (ce que vous contrôlez)' },
+  '七杀': { court: 'Sept Tueurs', long: 'Qi Sha — Sept Tueurs (pression, autorité qui vous contrôle)' },
+  '正官': { court: 'Autorité', long: 'Zheng Guan — Officier direct (règles, autorité qui vous contrôle)' },
+  '偏印': { court: 'Sceau ind.', long: 'Pian Yin — Ressource indirecte (ce qui vous nourrit)' },
+  '正印': { court: 'Sceau dir.', long: 'Zheng Yin — Ressource directe (ce qui vous nourrit)' },
+};
+export const traduireDieu = (zh) => DIX_DIEUX[zh]?.court ?? zh;
+export const infoDieu = (zh) => DIX_DIEUX[zh]?.long ?? zh;
+
+// 12 stades de croissance (十二长生)
+export const STADES = {
+  '长生': 'Naissance', '沐浴': 'Bain', '冠带': 'Habillage', '临官': 'Prise de fonction',
+  '帝旺': 'Apogée', '衰': 'Déclin', '病': 'Maladie', '死': 'Mort',
+  '墓': 'Tombe', '绝': 'Extinction', '胎': 'Conception', '养': 'Gestation',
+};
+
+export const ANIMAUX = {
+  '鼠': 'Rat', '牛': 'Buffle', '虎': 'Tigre', '兔': 'Lièvre', '龙': 'Dragon', '蛇': 'Serpent',
+  '马': 'Cheval', '羊': 'Chèvre', '猴': 'Singe', '鸡': 'Coq', '狗': 'Chien', '猪': 'Cochon',
+};
+
+// Types d'interaction renvoyés par detectInteractions() / chart.interactions
+export const INTERACTIONS = {
+  CLASH:            { nom: 'Chong 冲 — Clash',              nature: 'conflit' },
+  PUNISHMENT:       { nom: 'Xing 刑 — Punition',            nature: 'conflit' },
+  HARM:             { nom: 'Hai 害 — Nuisance',             nature: 'conflit' },
+  DESTRUCTION:      { nom: 'Po 破 — Destruction',           nature: 'conflit' },
+  COMBINATION_2:    { nom: 'Liu He 六合 — Combinaison',     nature: 'harmonie' },
+  COMBINATION_HALF: { nom: 'Ban He 半合 — Demi-trine',      nature: 'harmonie' },
+  TRINE:            { nom: 'San He 三合 — Trine',           nature: 'harmonie' },
+  DIRECTIONAL:      { nom: 'San Hui 三会 — Directionnelle', nature: 'harmonie' },
+};
