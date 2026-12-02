@@ -4,6 +4,7 @@
 // déstructure, ce qui fonctionne avec la conversion faite par Vite.
 import lunarPkg from 'lunar-javascript';
 import baziPkg from '@openfate/bazi-engine';
+import { traduireActivite } from './traductions.js';
 
 const { Solar } = lunarPkg;
 // Signatures vérifiées dans node_modules/@openfate/bazi-engine/dist/index.d.ts :
@@ -85,8 +86,9 @@ const lireDate = (valeur) => valeur.split('-').map(Number);
 
 const erreur = (message) => `<p class="erreur">${message}</p>`;
 
+// Activités Yi/Ji : traduction française + terme chinois d'origine
 const tags = (items) => (items && items.length)
-  ? '<ul class="tags">' + items.map((i) => `<li>${i}</li>`).join('') + '</ul>'
+  ? '<ul class="tags">' + items.map((i) => `<li>${traduireActivite(i)} <span class="zh">${i}</span></li>`).join('') + '</ul>'
   : '<p class="vide">Aucune</p>';
 
 function lireStockage() {
