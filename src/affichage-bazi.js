@@ -42,21 +42,47 @@ function tableauPiliers(p) {
   </table></div>`;
 }
 
+// Répartition d'une branche entre ses troncs cachés (qi principal en premier)
+const PARTS_CACHES = { 1: [1], 2: [0.7, 0.3], 3: [0.6, 0.3, 0.1] };
+
+/** Pourcentages entiers dont la somme fait exactement 100 (plus forts restes). */
+function pourcents(valeurs) {
+  const total = Object.values(valeurs).reduce((a, b) => a + b, 0) || 1;
+  const bruts = Object.entries(valeurs).map(([k, v]) => [k, (v / total) * 100]);
+  const res = Object.fromEntries(bruts.map(([k, v]) => [k, Math.floor(v)]));
+  let reste = 100 - Object.values(res).reduce((a, b) => a + b, 0);
+  bruts.sort((a, b) => (b[1] % 1) - (a[1] % 1))
+    .forEach(([k]) => { if (reste > 0) { res[k]++; reste--; } });
+  return res;
+}
+
 function equilibreElements(p) {
-  // Comptage des 8 caractères visibles (4 troncs + 4 branches)
-  const compte = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
-  let total = 0;
+  const vide = () => ({ wood: 0, fire: 0, earth: 0, metal: 0, water: 0 });
+  // 1) Caractères visibles : 4 troncs + 4 branches, 1 point chacun
+  const visibles = vide();
+  // 2) Pondéré : tronc = 1 point ; branche = 1 point réparti sur ses troncs cachés
+  const ponderes = vide();
+  let nb = 0;
   for (const k of ORDRE) {
-    if (!p[k]) continue;
-    compte[p[k].element]++; compte[p[k].branchElement]++; total += 2;
+    const x = p[k];
+    if (!x) continue;
+    visibles[x.element]++; visibles[x.branchElement]++; nb += 2;
+    ponderes[x.element] += 1;
+    const caches = [...x.hiddenStems].sort((a, b) => b.isMain - a.isMain);
+    const parts = PARTS_CACHES[caches.length] || caches.map(() => 1 / caches.length);
+    caches.forEach((h, i) => { ponderes[h.element] += parts[i]; });
   }
-  return `<div class="elements">${Object.entries(compte).map(([el, n]) => `
+  const pv = pourcents(visibles);
+  const pp = pourcents(ponderes);
+  return `<div class="elements">${Object.keys(visibles).map((el) => `
     <div class="el-ligne">
       <span class="el-nom">${car(ELEMENTS_ZH[el], el)} ${ELEMENTS[el]}</span>
-      <span class="barre"><span class="bg-${el}" style="width:${(n / total) * 100}%"></span></span>
-      <span class="el-n">${n}</span>
+      <span class="barre"><span class="bg-${el}" style="width:${pp[el]}%"></span></span>
+      <span class="el-n"><strong>${pp[el]} %</strong><small>visible ${pv[el]} %</small></span>
     </div>`).join('')}</div>
-    <p class="hint">Comptage des ${total} caractères visibles (troncs + branches), sans pondération des troncs cachés ni de la saison.</p>`;
+    <p class="hint">Pourcentage principal : chaque tronc compte 1 point et chaque branche 1 point réparti entre
+    ses troncs cachés (qi principal 60–100 %). « Visible » : simple comptage des ${nb} caractères affichés.
+    La force de la saison (mois de naissance) n'est pas prise en compte.</p>`;
 }
 
 function interactionsNatales(liste) {
